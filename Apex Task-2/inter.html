@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Form and Dynamic List (Local Files)</title>
+    
+    <style>
+        /* Base Colors & Typography (same as before) */
+        :root {
+            --primary-color: #3f51b5;
+            --accent-color: #ff9800;
+            --background-light: #f4f7f6;
+            --font-family: Arial, sans-serif;
+            --success-color: #4CAF50;
+            --error-color: #f44336;
+        }
+
+        body {
+            font-family: var(--font-family);
+            margin: 0;
+            background-color: var(--background-light);
+            color: #333;
+        }
+        
+        .required-star {
+            color: var(--error-color);
+            margin-left: 2px;
+        }
+
+        /* --- CSS Grid and Flexbox Layout --- */
+        .container {
+            display: grid;
+            grid-template-columns: 1fr;
+            grid-template-rows: auto auto 1fr auto;
+            grid-template-areas:
+                "header"
+                "nav"
+                "main"
+                "footer";
+            min-height: 100vh;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        header {
+            grid-area: header;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+        }
+
+        nav {
+            grid-area: nav;
+            background-color: #e0e0e0;
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--primary-color);
+            font-weight: bold;
+            padding: 8px 15px;
+            transition: background-color 0.3s;
+        }
+        
+        nav a:hover {
+            background-color: var(--accent-color);
+            color: white;
+            border-radius: 4px;
+        }
+
+        main {
+            grid-area: main;
+            grid-template-columns: 1fr 1fr; 
+            display: grid;
+            gap: 30px;
+            padding: 20px 0;
+        }
+
+        #contact-form-section, #todo-list-section {
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        footer {
+            grid-area: footer;
+            background-color: #ccc;
+            padding: 10px;
+            text-align: center;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .container { gap: 15px; padding: 10px; }
+            nav { flex-direction: column; }
+            main { grid-template-columns: 1fr; gap: 20px; }
+        }
+
+        /* --- Contact Form Styling (same as before) --- */
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"], input[type="email"] {
+            width: calc(100% - 20px); padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; transition: border-color 0.3s;
+        }
+        input:focus { border-color: var(--primary-color); outline: none; }
+        input.error { border-color: var(--error-color); background-color: #fcebeb; }
+        .error-message { color: var(--error-color); font-size: 0.9em; margin-top: 5px; display: none; }
+        input[type="submit"] {
+            background-color: var(--accent-color); color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 1em; transition: background-color 0.3s;
+        }
+        input[type="submit"]:hover { background-color: #e68a00; }
+        
+        /* --- Dynamic List Styling (Image support added) --- */
+        #file-input-container {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        #file-input {
+            margin-bottom: 10px;
+        }
+        
+        #todo-list { list-style: none; padding: 0; }
+        
+        #todo-list li {
+            background-color: var(--background-light);
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            align-items: flex-start;
+        }
+
+        #todo-list li .remove-btn {
+            background-color: var(--error-color);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+            align-self: flex-end;
+        }
+        
+        #todo-list li img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            border: 1px solid #ddd; /* Added border for images */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Contact Form</h1>
+        </header>
+
+        <nav>
+            <a href="#contact-form-section">Form</a>
+            <a href="#todo-list-section">List & Gallery</a>
+        </nav>
+
+        <main>
+            <section id="contact-form-section">
+                <h2>Contact Form with Validation</h2>
+                
+                <form id="contact-form" action="#" onsubmit="return validateAndAdd(event)">
+                    
+                    <div class="form-group">
+                        <label for="name">Name<span class="required-star">*</span>:</label>
+                        <input type="text" id="name" name="name" required>
+                        <span class="error-message" id="name-error">Name is required.</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email<span class="required-star">*</span>:</label>
+                        <input type="email" id="email" name="email" required>
+                        <span class="error-message" id="email-error">Valid email format is required.</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="subject">Subject:</label>
+                        <input type="text" id="subject" name="subject">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone Number<span class="required-star">*</span>:</label>
+                        <input type="text" id="phone" name="phone">
+                        <span class="error-message" id="phone-error">Phone Number is required.</span>
+                    </div>
+                    
+                    <input type="submit" value="Submit Form">
+                </form>
+            </section>
+
+            <section id="todo-list-section">
+                <h2>Dynamic List (Text Tasks & Local Files)</h2>
+                
+                <div id="file-input-container">
+                    <label>Upload Local Image:</label>
+                    <input type="file" id="file-input" accept="image/*">
+                    <button id="add-file-btn">Add Image to Gallery</button>
+                </div>
+                
+                <hr>
+
+                <div id="todo-input-container" style="display: flex;">
+                    <input type="text" id="todo-input" placeholder="Add text task...">
+                    <button id="add-todo-btn">Add Task</button>
+                </div>
+                
+                <ul id="todo-list">
+                    </ul>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; Task 2 Completion - Intermediate Web Development</p>
+        </footer>
+    </div>
+    
+    <script>
+        // --- Form Validation Functions (Same as before) ---
+        function resetError(inputElement, errorElementId) {
+            inputElement.classList.remove('error');
+            document.getElementById(errorElementId).style.display = 'none';
+        }
+
+        function setError(inputElement, errorElementId) {
+            inputElement.classList.add('error');
+            document.getElementById(errorElementId).style.display = 'block';
+        }
+
+        function validateForm() {
+            let isValid = true;
+            const nameInput = document.getElementById('name');
+            const emailInput = document.getElementById('email');
+            const phoneInput = document.getElementById('phone');
+            
+            // 1. Validate Name (Required)
+            resetError(nameInput, 'name-error');
+            if (nameInput.value.trim() === '') { setError(nameInput, 'name-error'); isValid = false; }
+
+            // 2. Validate Email (Required & Format Check)
+            resetError(emailInput, 'email-error');
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (emailInput.value.trim() === '') {
+                setError(emailInput, 'email-error'); document.getElementById('email-error').textContent = 'Email is required.'; isValid = false;
+            } else if (!emailPattern.test(emailInput.value)) {
+                setError(emailInput, 'email-error'); document.getElementById('email-error').textContent = 'Valid email format is required.'; isValid = false;
+            }
+            
+            // 3. Validate Phone Number (Required)
+            resetError(phoneInput, 'phone-error');
+            if (phoneInput.value.trim() === '') { setError(phoneInput, 'phone-error'); isValid = false; }
+            
+            return isValid; 
+        }
+        
+        function validateAndAdd(event) {
+            if (validateForm()) {
+                const name = document.getElementById('name').value;
+                const email = document.getElementById('email').value;
+                const subject = document.getElementById('subject').value || 'N/A';
+                const phone = document.getElementById('phone').value;
+                
+                const taskText = `SUBMISSION: Name: ${name} | Email: ${email} | Phone: ${phone} | Subject: ${subject}`;
+                
+                addItemToDOM(taskText, false); // False means it's a text item
+                alert("Form submitted successfully! Added to Dynamic List.");
+                document.getElementById('contact-form').reset();
+                
+                event.preventDefault(); return false;
+            } else {
+                alert("Form validation failed. Please correct the errors.");
+                event.preventDefault(); return false;
+            }
+        }
+
+        // --- NEW JAVASCRIPT: Local File Handling (FileReader API) ---
+
+        document.getElementById('add-file-btn').addEventListener('click', handleFileUpload);
+
+        function handleFileUpload() {
+            const fileInput = document.getElementById('file-input');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                alert("Please select a file to upload first.");
+                return;
+            }
+
+            // Check if the file is an image
+            if (!file.type.startsWith('image/')) {
+                alert("Please select a valid image file.");
+                return;
+            }
+
+            // Use FileReader to read the local file's content
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                // e.target.result contains the data URL (Base64 string) of the image
+                addItemToDOM(e.target.result, true); // True means it's an image data URL
+                fileInput.value = ''; // Clear the file input after processing
+            };
+
+            // Read the file as a Data URL (Base64 encoded string)
+            reader.readAsDataURL(file);
+        }
+        
+        // --- Dynamic List Functions (Unified Text/Image Logic) ---
+        
+        document.getElementById('add-todo-btn').addEventListener('click', addTodo);
+        
+        document.getElementById('todo-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTodo();
+            }
+        });
+
+        function addTodo() {
+            const input = document.getElementById('todo-input');
+            const content = input.value.trim();
+            
+            if (content === '') {
+                alert("Please enter a task.");
+                return;
+            }
+            
+            addItemToDOM(content, false); // False means it's a text task
+            input.value = ''; // Clear input
+        }
+        
+        // Generic function to add any content (text or image) to the list
+        function addItemToDOM(content, isImage) {
+            const list = document.getElementById('todo-list');
+            const listItem = document.createElement('li');
+            
+            let innerHTML;
+            
+            if (isImage) {
+                // If it's an image (either URL or Base64 data)
+                innerHTML = `
+                    <img src="${content}" alt="Dynamically added image">
+                    <button onclick="removeTask(this)" class="remove-btn">Remove Image</button>
+                `;
+            } else {
+                // If it's text (task or form log)
+                innerHTML = `
+                    <span style="word-break: break-all;">${content}</span>
+                    <button onclick="removeTask(this)" class="remove-btn">Remove Task</button>
+                `;
+            }
+
+            listItem.innerHTML = innerHTML;
+            list.prepend(listItem); // Add new item to the top
+        }
+
+        function removeTask(buttonElement) {
+            const listItem = buttonElement.parentNode;
+            listItem.remove();
+        }
+    </script>
+</body>
+</html>
